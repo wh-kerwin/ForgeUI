@@ -1,4 +1,4 @@
-import { ArrowUpRight, Database, Library, Plus, Sparkles, WandSparkles } from "lucide-react";
+import { ArrowUpRight, Database, Library, Plus, Zap, Layers } from "lucide-react";
 import type { AppRoute } from "../../app/routes";
 import type { GenerationSession, OpenApiSummary, TemplateRecord } from "../../types/domain";
 import { ReadinessRail } from "./ReadinessRail";
@@ -32,14 +32,14 @@ export function OverviewPage({
           <h1>{zh ? "把后台，变成你的工作台" : "Turn your backend into a workspace"}</h1>
         </div>
         <button className="ghost" onClick={() => onNavigate("business")}>
-          <Database size={15} />
+          <Database size={14} />
           {spec ? (zh ? "管理连接" : "Manage connection") : zh ? "连接后台" : "Connect a backend"}
         </button>
       </header>
       <section className="overview-hero">
         <div className="overview-copy">
           <span className="pill">
-            <WandSparkles size={14} />
+            <Layers size={14} />
             {zh ? "生成式业务 UI" : "GENERATIVE BUSINESS UI"}
           </span>
           <h2 className={zh ? "single-line-title" : ""}>
@@ -61,8 +61,8 @@ export function OverviewPage({
               : "Connect an existing OpenAPI service and describe what you need. Generate queries, dashboards and CRUD pages, then keep the ones worth reusing."}
           </p>
           <button className="primary hero-action" onClick={() => onStartGenerate()}>
-            <Sparkles size={16} />
-            {zh ? "开始生成" : "Start generating"} <ArrowUpRight size={15} />
+            <Zap size={18} />
+            {zh ? "开始生成" : "Start generating"} <ArrowUpRight size={14} />
           </button>
         </div>
         <HeroVisual label="API → UI" version="READY / 01" />
@@ -96,7 +96,7 @@ export function OverviewPage({
                 : "Start with one sentence and refine the resulting page in conversation."}
             </p>
           </div>
-          <ArrowUpRight size={17} />
+          <ArrowUpRight size={14} />
         </button>
         <button className="overview-card" onClick={() => onNavigate("templates")}>
           <div className="card-icon soft">
@@ -121,7 +121,7 @@ export function OverviewPage({
                   : "Save a generated result to reuse it later."}
             </p>
           </div>
-          <ArrowUpRight size={17} />
+          <ArrowUpRight size={14} />
         </button>
       </section>
       <section className="overview-lower">
@@ -143,7 +143,7 @@ export function OverviewPage({
                 onClick={() => onStartGenerate(session.prompt)}
               >
                 <span className="recent-mark">
-                  <Sparkles size={14} />
+                  <Layers size={14} />
                 </span>
                 <span className="recent-copy">
                   <strong>{session.prompt}</strong>
@@ -155,7 +155,7 @@ export function OverviewPage({
           </div>
         ) : (
           <div className="empty-state overview-empty">
-            <Sparkles size={20} />
+            <Layers size={18} />
             <strong>
               {zh ? "你的生成记录会出现在这里" : "Your generated pages will appear here"}
             </strong>

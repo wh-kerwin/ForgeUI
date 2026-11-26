@@ -10,7 +10,7 @@ type Props = {
 };
 
 function StatusIcon({ ready }: { ready: boolean }) {
-  return ready ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />;
+  return ready ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />;
 }
 
 export function ReadinessRail({ modelReady, backendReady, templateCount, onNavigate }: Props) {
@@ -27,14 +27,14 @@ export function ReadinessRail({ modelReady, backendReady, templateCount, onNavig
           ? "需要配置"
           : "Setup required",
       ready: modelReady,
-      icon: <Cpu size={16} />,
+      icon: <Cpu size={18} />,
       route: "models" as AppRoute,
     },
     {
       label: zh ? "业务 API" : "Business API",
       value: backendReady ? (zh ? "已连接" : "Connected") : zh ? "连接服务" : "Connect a service",
       ready: backendReady,
-      icon: <Database size={16} />,
+      icon: <Database size={18} />,
       route: "business" as AppRoute,
     },
     {
@@ -45,7 +45,7 @@ export function ReadinessRail({ modelReady, backendReady, templateCount, onNavig
           ? "建立模板库"
           : "Build your library",
       ready: templateCount > 0,
-      icon: <Library size={16} />,
+      icon: <Library size={18} />,
       route: "templates" as AppRoute,
     },
   ];
@@ -64,7 +64,7 @@ export function ReadinessRail({ modelReady, backendReady, templateCount, onNavig
           </span>
           <span className="readiness-state">
             <StatusIcon ready={item.ready} />
-            <ArrowRight size={13} />
+            <ArrowRight size={14} />
           </span>
         </button>
       ))}

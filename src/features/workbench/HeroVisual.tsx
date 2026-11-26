@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Layers } from "lucide-react";
 
 type Props = { label?: string; version?: string };
 
@@ -14,7 +14,7 @@ export function HeroVisual({ label = "CONTROLLED UI DSL", version = "SPEC / 01" 
           <i />
         </div>
         <div className="orb-core">
-          <Sparkles size={28} />
+          <Layers size={24} />
         </div>
       </div>
       <div className="orb-meta">

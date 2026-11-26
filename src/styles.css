@@ -22,21 +22,21 @@ button {
 .app {
   min-height: 100vh;
   display: flex;
-  background: radial-gradient(circle at 72% 10%, #171d2b 0, transparent 34%), #0b0e13;
+  background: linear-gradient(180deg, #0d1015 0%, #0b0e13 100%);
 }
 aside {
-  width: 236px;
+  width: 240px;
   border-right: 1px solid #242a35;
-  padding: 26px 16px 18px;
+  padding: 24px 16px 20px;
   display: flex;
   flex-direction: column;
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  letter-spacing: 0.16em;
-  font-weight: 800;
+  gap: 12px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
   font-size: 13px;
 }
 .brand-mark {
@@ -49,16 +49,16 @@ aside {
   color: #10140e;
 }
 .workspace {
-  margin: 58px 11px 34px;
+  margin: 56px 12px 32px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 .eyebrow {
   font:
-    500 10px "Courier New",
+    400 10px "Courier New",
     monospace;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   color: #768195;
 }
 .muted {
@@ -68,13 +68,13 @@ aside {
 nav {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 nav a {
   display: flex;
-  gap: 11px;
+  gap: 12px;
   align-items: center;
-  padding: 11px;
+  padding: 12px;
   border-radius: 8px;
   color: #8993a5;
   font-size: 13px;
@@ -100,7 +100,7 @@ nav a.active svg {
   height: 6px;
   border-radius: 50%;
   background: #9ddc5b;
-  box-shadow: 0 0 10px #9ddc5b;
+  box-shadow: 0 0 0 1px rgba(157, 220, 91, 0.2);
 }
 main {
   flex: 1;
@@ -156,7 +156,7 @@ h3 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 82px 8% 76px 5%;
+  padding: 80px 8% 80px 5%;
   border-bottom: 1px solid #222935;
 }
 .hero-copy {
@@ -164,15 +164,15 @@ h3 {
 }
 .pill {
   display: inline-flex;
-  gap: 7px;
+  gap: 8px;
   align-items: center;
   color: #d5fa61;
   background: #1c2818;
   border: 1px solid #35452e;
   border-radius: 20px;
-  padding: 6px 11px;
+  padding: 6px 12px;
   font:
-    500 10px "Courier New",
+    400 10px "Courier New",
     monospace;
 }
 .hero p {
@@ -195,13 +195,13 @@ h3 {
   border: 0;
   outline: 0;
   resize: none;
-  padding: 15px;
+  padding: 16px;
   color: #e9edf5;
   font-size: 13px;
 }
 .prompt-actions {
   border-top: 1px solid #252e3b;
-  padding: 9px 11px;
+  padding: 8px 12px;
   color: #697587;
   font:
     11px "Courier New",
@@ -254,7 +254,7 @@ h3 {
   place-items: center;
   background: #d5fa61;
   color: #11170d;
-  box-shadow: 0 0 55px #a9ca54aa;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 .orb-label {
   position: absolute;
@@ -275,7 +275,7 @@ h3 {
 .panel {
   border: 1px solid #252e3a;
   border-radius: 10px;
-  padding: 19px;
+  padding: 20px;
   background: #10151d;
 }
 .connection-card,
@@ -283,8 +283,8 @@ h3 {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 23px 0 16px;
-  padding: 13px;
+  margin: 24px 0 16px;
+  padding: 12px;
   background: #171e28;
   border-radius: 8px;
 }
@@ -346,11 +346,11 @@ h3 {
   background: #d5fa61;
   color: #11170d;
   border-radius: 7px;
-  padding: 11px 14px;
+  padding: 12px 16px;
   font-size: 12px;
   box-shadow: 0 8px 30px #0008;
   display: flex;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
   max-width: 100%;
   pointer-events: auto;
@@ -380,6 +380,7 @@ h3 {
   display: grid;
   place-items: center;
   padding: 20px;
+  z-index: 1000;
 }
 .modal {
   width: min(560px, 100%);
@@ -390,6 +391,7 @@ h3 {
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 25px 90px #000b;
+  z-index: 1001;
 }
 .modal h2 {
   font-size: 25px;

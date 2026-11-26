@@ -212,7 +212,7 @@ export function SelectField({
         onClick={toggle}
       >
         <span>{selected?.label || ariaLabel}</span>
-        <ChevronDown size={15} />
+        <ChevronDown size={14} />
       </button>
       {open &&
         createPortal(

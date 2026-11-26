@@ -30,7 +30,7 @@ export function ProjectSwitcher({
         title="管理项目"
         onClick={onCreate}
       >
-        <FolderKanban size={17} />
+        <FolderKanban size={18} />
       </button>
     );
   }
@@ -51,7 +51,7 @@ export function ProjectSwitcher({
           title="新建项目"
           onClick={onCreate}
         >
-          <Plus size={15} />
+          <Plus size={14} />
         </button>
         <button
           type="button"
@@ -61,7 +61,7 @@ export function ProjectSwitcher({
           disabled={!activeProjectId}
           onClick={onRename}
         >
-          <Pencil size={15} />
+          <Pencil size={14} />
         </button>
         <button
           type="button"
@@ -71,7 +71,7 @@ export function ProjectSwitcher({
           disabled={!activeProjectId}
           onClick={onDelete}
         >
-          <Trash2 size={15} />
+          <Trash2 size={14} />
         </button>
       </div>
     </div>

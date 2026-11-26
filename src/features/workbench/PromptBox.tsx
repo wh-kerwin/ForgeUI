@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Zap } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageProvider";
 
 type Props = {
@@ -35,7 +35,7 @@ export function PromptBox({ prompt, onPromptChange, onGenerate, generating }: Pr
           <span className="key">⌘</span> Enter {zh ? "生成" : "Generate"}
         </span>
         <button disabled={generating} onClick={onGenerate}>
-          <Sparkles size={15} />
+          <Zap size={14} />
           {generating ? (zh ? "生成中…" : "Generating…") : zh ? "生成页面" : "Generate page"}
         </button>
       </div>

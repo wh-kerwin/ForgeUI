@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import type { RefineStatus } from "./pageRefinement";
 
@@ -54,7 +54,7 @@ export function PageRefineBox({ onRefine, status, issues, canUndo, onUndo }: Pro
           }
         />
         <button className="secondary" disabled={busy || !instruction.trim()} onClick={submit}>
-          <Sparkles size={14} />
+          <RefreshCw size={14} />
           {label}
         </button>
         {canUndo && !busy && (

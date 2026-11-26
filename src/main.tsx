@@ -22,6 +22,7 @@ createRoot(document.getElementById("root")!).render(
           borderRadius: 7,
           controlHeight: 34,
           fontFamily: "var(--font-ui)",
+          zIndexPopupBase: 1050,
         },
       }}
     >

@@ -6,7 +6,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
-  Sparkles,
+  Layers,
+  Zap,
 } from "lucide-react";
 import type { AppRoute } from "../../app/routes";
 import { BackupButton } from "./BackupButton";
@@ -86,7 +87,7 @@ export function WorkbenchSidebar({
       <div className="sidebar-head">
         <div className="brand">
           <div className="brand-mark">
-            <Sparkles size={16} />
+            <Layers size={18} />
           </div>
           <span>FORGE UI</span>
         </div>
@@ -126,15 +127,15 @@ export function WorkbenchSidebar({
         onDelete={onProjectDelete}
       />
       <nav>
-        {item("overview", <LayoutDashboard size={17} />, t.overview)}
-        {item("generate", <Sparkles size={17} />, t.generate)}
-        {item("templates", <Library size={17} />, t.templates)}
+        {item("overview", <LayoutDashboard size={18} />, t.overview)}
+        {item("generate", <Zap size={18} />, t.generate)}
+        {item("templates", <Library size={18} />, t.templates)}
       </nav>
       <div className="nav-section">
         <span className="eyebrow">{t.settings}</span>
-        {item("business", <Database size={17} />, t.business)}
-        {item("openapi", <FileJson size={17} />, t.openapi)}
-        {item("models", <Settings2 size={17} />, t.models)}
+        {item("business", <Database size={18} />, t.business)}
+        {item("openapi", <FileJson size={18} />, t.openapi)}
+        {item("models", <Settings2 size={18} />, t.models)}
       </div>
       <div className="side-footer">
         <div className="side-tools">
