@@ -139,8 +139,14 @@ function documentFor(id: string, itemsPointer: string): ApiDocument {
 
 test("response summaries are scoped by document and full operation key", () => {
   const documents = [documentFor("doc-a", "/docA/items"), documentFor("doc-b", "/docB/items")];
-  assert.equal(responseSchemaForOperation(documents, "doc-a", OPERATION)?.itemsPointer, "/docA/items");
-  assert.equal(responseSchemaForOperation(documents, "doc-b", OPERATION)?.itemsPointer, "/docB/items");
+  assert.equal(
+    responseSchemaForOperation(documents, "doc-a", OPERATION)?.itemsPointer,
+    "/docA/items",
+  );
+  assert.equal(
+    responseSchemaForOperation(documents, "doc-b", OPERATION)?.itemsPointer,
+    "/docB/items",
+  );
   assert.equal(responseSchemaForOperation(documents, "doc-b", "GET /archived · other"), undefined);
   assert.equal(responseSchemaForOperation(documents, undefined, OPERATION), undefined);
   assert.equal(responseSchemaForOperation(documents, "missing-doc", OPERATION), undefined);

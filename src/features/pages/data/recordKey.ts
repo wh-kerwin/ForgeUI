@@ -59,10 +59,7 @@ export function recordKeyAt(record: unknown, pointer: string): RecordKeyResult {
  * duplicate identities, and decides whether row writes may be enabled.
  * Issues are de-duplicated stable codes, bounded, and contain no ID values.
  */
-export function collectRecordKeys(
-  records: readonly unknown[],
-  pointer: string,
-): CollectedKeys {
+export function collectRecordKeys(records: readonly unknown[], pointer: string): CollectedKeys {
   const keys: (RecordKey | null)[] = [];
   const identities = new Set<string>();
   let hasMissing = false;

@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { ResponseBinding } from "../src/types/domain";
-import {
-  parsePointer,
-  readPointer,
-} from "../src/features/pages/data/jsonPointer";
+import { parsePointer, readPointer } from "../src/features/pages/data/jsonPointer";
 import {
   MAX_MAPPED_FIELDS,
   MAX_MAPPED_ROWS,
@@ -195,10 +192,7 @@ test("mapResponse decodes ~1 and ~0 in items and field pointers", () => {
 });
 
 test("mapResponse rejects unsafe prototype pointer segments as invalid", () => {
-  const result = mapResponse(
-    { items: [{ id: 1 }] },
-    binding({ itemsPointer: "/__proto__/items" }),
-  );
+  const result = mapResponse({ items: [{ id: 1 }] }, binding({ itemsPointer: "/__proto__/items" }));
   assert.equal(result.status, "invalid");
   assert.equal(result.writable, false);
   assert.deepEqual(result.records, []);
@@ -212,10 +206,7 @@ test("mapResponse rejects malformed itemsPointer as invalid", () => {
 });
 
 test("mapResponse treats an empty items array as empty and preserves total 0", () => {
-  const result = mapResponse(
-    { items: [], total: 0 },
-    binding({ totalPointer: "/total" }),
-  );
+  const result = mapResponse({ items: [], total: 0 }, binding({ totalPointer: "/total" }));
   assert.equal(result.status, "empty");
   assert.deepEqual(result.records, []);
   assert.deepEqual(result.keys, []);
@@ -310,21 +301,17 @@ test("mapResponse truncates fields strictly above MAX_MAPPED_FIELDS", () => {
 
 test("mapResponse honors maxRows/maxFields options", () => {
   const items = Array.from({ length: 5 }, (_, index) => ({ id: index }));
-  const result = mapResponse(
-    { items },
-    binding({ fieldPointers: ["/a", "/b", "/c"] }),
-    { maxRows: 2, maxFields: 1 },
-  );
+  const result = mapResponse({ items }, binding({ fieldPointers: ["/a", "/b", "/c"] }), {
+    maxRows: 2,
+    maxFields: 1,
+  });
   assert.equal(result.records.length, 2);
   assert.equal(result.truncated.rows, true);
   assert.equal(result.truncated.fields, true);
 });
 
 test("mapResponse skips non-object items and keeps records/keys aligned", () => {
-  const result = mapResponse(
-    { items: [{ id: 1 }, null, [1, 2], 5, { id: 2 }] },
-    binding(),
-  );
+  const result = mapResponse({ items: [{ id: 1 }, null, [1, 2], 5, { id: 2 }] }, binding());
   assert.equal(result.records.length, 2);
   assert.equal(result.keys.length, 2);
   assert.ok(result.issues.some((issue) => issue.code === "response.record_skipped"));
@@ -347,7 +334,13 @@ test("mapResponse does not stringify nested object/array values", () => {
 });
 
 test("mapResponse is deterministic for identical inputs", () => {
-  const body = { items: [{ id: 1, name: "A" }, { id: 2, name: "B" }], total: 9 };
+  const body = {
+    items: [
+      { id: 1, name: "A" },
+      { id: 2, name: "B" },
+    ],
+    total: 9,
+  };
   const config = binding({ totalPointer: "/total" });
   assert.deepEqual(mapResponse(body, config), mapResponse(body, config));
 });

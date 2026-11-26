@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  collectRecordKeys,
-  recordKeyAt,
-} from "../src/features/pages/data/recordKey";
+import { collectRecordKeys, recordKeyAt } from "../src/features/pages/data/recordKey";
 
 test("recordKeyAt accepts non-blank strings and keeps typed identity plus encoded path value", () => {
   assert.deepEqual(recordKeyAt({ id: "001" }, "/id"), {
@@ -34,7 +31,7 @@ test("recordKeyAt accepts finite numbers (including 0) and both booleans", () =>
   assert.equal(recordKeyAt({ id: true }, "/id").key?.identity, "boolean:true");
 });
 
-test("recordKeyAt keeps string \"001\" distinct from number 1", () => {
+test('recordKeyAt keeps string "001" distinct from number 1', () => {
   const asString = recordKeyAt({ id: "001" }, "/id").key;
   const asNumber = recordKeyAt({ id: 1 }, "/id").key;
   assert.equal(asString?.identity, "string:001");
@@ -130,10 +127,7 @@ test("collectRecordKeys de-duplicates issues and never leaks ID values", () => {
 });
 
 test("collectRecordKeys resolves nested pointers for the whole batch", () => {
-  const result = collectRecordKeys(
-    [{ meta: { id: "a" } }, { meta: { id: "b" } }],
-    "/meta/id",
-  );
+  const result = collectRecordKeys([{ meta: { id: "a" } }, { meta: { id: "b" } }], "/meta/id");
   assert.equal(result.writable, true);
   assert.deepEqual(
     result.keys.map((key) => key?.pathValue),

@@ -28,9 +28,7 @@ const TOTAL_INVALID = "response.total_invalid";
 const TOTAL_NEGATIVE = "response.total_negative";
 
 function limit(value: number | undefined, fallback: number): number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0
-    ? value
-    : fallback;
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : fallback;
 }
 
 /** total is read only from an explicit totalPointer; never inferred from rows. */
@@ -78,11 +76,7 @@ function collectRecords(items: readonly unknown[]): {
 }
 
 /** Mirrors key-level diagnostics into bounded, data-free MappingIssues. */
-function appendKeyIssues(
-  codes: readonly string[],
-  pointer: string,
-  issues: MappingIssue[],
-): void {
+function appendKeyIssues(codes: readonly string[], pointer: string, issues: MappingIssue[]): void {
   for (const code of codes) {
     issues.push({ code, message: code, pointer });
   }
@@ -104,8 +98,7 @@ export function mapResponse(
   const issues: MappingIssue[] = [];
   const truncated = {
     rows: false,
-    fields:
-      (Array.isArray(binding.fieldPointers) ? binding.fieldPointers.length : 0) > maxFields,
+    fields: (Array.isArray(binding.fieldPointers) ? binding.fieldPointers.length : 0) > maxFields,
   };
   const total = resolveTotal(body, binding.totalPointer, issues);
 
@@ -139,11 +132,7 @@ export function mapResponse(
   appendKeyIssues(keyResult.issues, binding.rowKeyPointer, issues);
 
   const status: ResponseMappingResult["status"] =
-    items.length === 0
-      ? "empty"
-      : binding.confirmed === false
-        ? "unconfirmed"
-        : "mapped";
+    items.length === 0 ? "empty" : binding.confirmed === false ? "unconfirmed" : "mapped";
   const writable =
     binding.confirmed === true &&
     status === "mapped" &&

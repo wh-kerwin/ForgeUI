@@ -3,11 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DataBindingPanel } from "../../src/features/pages/DataBindingPanel";
-import type {
-  ApiDocument,
-  ResponseBinding,
-  ResponseSchemaSummary,
-} from "../../src/types/domain";
+import type { ApiDocument, ResponseBinding, ResponseSchemaSummary } from "../../src/types/domain";
 
 // The panel must never talk to the desktop/IPC boundary. The real host-level
 // no-IPC assertion lives in openApiBindingHost.test.tsx, not in this suite.
@@ -22,9 +18,7 @@ vi.mock("../../src/features/pages/data/responseMapping", () => ({ mapResponse })
 
 const OP = "GET /orders · listOrders";
 
-function summaryFixture(
-  overrides: Partial<ResponseSchemaSummary> = {},
-): ResponseSchemaSummary {
+function summaryFixture(overrides: Partial<ResponseSchemaSummary> = {}): ResponseSchemaSummary {
   return {
     operationKey: OP,
     operationId: "listOrders",
@@ -156,9 +150,9 @@ describe("DataBindingPanel", () => {
     expect(last.rowKeyPointer).toBe("/docB/id");
     expect(last.fieldPointers).toContain("/docB/orderNo");
     expect(last.fieldPointers).not.toContain("/id");
-    expect(
-      (screen.getByRole("textbox", { name: "items 指针" }) as HTMLInputElement).value,
-    ).toBe("/docB/items");
+    expect((screen.getByRole("textbox", { name: "items 指针" }) as HTMLInputElement).value).toBe(
+      "/docB/items",
+    );
   });
 
   it("marks inferred/unresolved as 待确认映射, disables writes and never renders sample values", () => {
