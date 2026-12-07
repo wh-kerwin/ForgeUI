@@ -655,6 +655,11 @@ body::-webkit-scrollbar-button,
   gap: 10px;
 }
 
+/* The rail is an <aside>; keep the app sidebar's narrow-screen aside grid off it. */
+.generated-page .generated-page-rail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .permission-state {
   display: flex;
   align-items: flex-start;

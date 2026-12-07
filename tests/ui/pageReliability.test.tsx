@@ -259,7 +259,10 @@ describe("GeneratedPage execution gates", () => {
     // Exercise the real disabled fieldset, row buttons, and sortable AntD header.
     await user.click(within(filterBar!).getByRole("button", { name: "查询" }));
     await user.click(within(firstRow!).getByRole("button", { name: "查看" }));
-    await user.click(within(firstRow!).getByRole("button", { name: "编辑" }));
+    // The fixture binds no update operation, so no edit action is offered (T01);
+    // the bound delete stays inert inside the disabled preview fieldset.
+    expect(within(firstRow!).queryByRole("button", { name: "编辑" })).toBeNull();
+    await user.click(within(firstRow!).getByRole("button", { name: "删除" }));
     await user.click(within(table!).getByRole("columnheader", { name: /amount/ }));
     expect(props.onQuery).not.toHaveBeenCalled();
     expect(props.onMutation).not.toHaveBeenCalled();
