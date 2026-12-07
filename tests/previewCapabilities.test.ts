@@ -24,3 +24,12 @@ test("preview projection strips both operations and batch actions without changi
   assert.deepEqual(input, source);
   assert.deepEqual(preview.rows, [["1"]]);
 });
+test("row write actions are offered only by renderers that declare them", async () => {
+  const { viewSupports } = await import("../src/features/pages/viewCapabilities");
+  assert.equal(viewSupports("list", "update"), true);
+  assert.equal(viewSupports("list", "delete"), true);
+  assert.equal(viewSupports("chart", "update"), false);
+  assert.equal(viewSupports("chart", "delete"), false);
+  assert.equal(viewSupports("chart", "read"), true);
+  assert.equal(viewSupports("kanban", "delete"), false);
+});

@@ -54,11 +54,47 @@ const orderRecords = [
   { id: "SO-1003", customer: "远航物流", amount: 980, status: "refunded", createdAt: "2026-11-03" },
 ];
 
+function composedOrdersPage(): PageSpec {
+  return {
+    ...ordersPage(),
+    title: "订单概览",
+    description: "列表、图表与当前页指标同时存在，且保留编辑和删除。",
+    metrics: [
+      { key: "orders", label: "订单数", scope: "currentPage", aggregation: "count" },
+      {
+        key: "amount",
+        label: "金额合计",
+        scope: "currentPage",
+        aggregation: "sum",
+        fieldKey: "amount",
+      },
+    ],
+    views: [
+      { type: "list", title: "订单列表" },
+      {
+        type: "chart",
+        title: "客户金额",
+        chartType: "bar",
+        xAxisColumn: "customer",
+        yAxisColumn: "amount",
+      },
+    ],
+  };
+}
+
+const columns = ["id", "customer", "amount", "status", "createdAt"];
+
 export const harnessFixtures: Record<string, () => HarnessFixture> = {
   baseline: () => ({
     page: ordersPage(),
     records: orderRecords.map((record) => ({ ...record })),
-    columns: ["id", "customer", "amount", "status", "createdAt"],
+    columns,
+    total: orderRecords.length,
+  }),
+  "composed-crud": () => ({
+    page: composedOrdersPage(),
+    records: orderRecords.map((record) => ({ ...record })),
+    columns,
     total: orderRecords.length,
   }),
 };

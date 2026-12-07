@@ -29,7 +29,7 @@ export function DataTableView({
     sort: NonNullable<Extract<PageView, { type: "list" }>["defaultSort"]> | null,
   ) => void;
   onView: (row: string[]) => void;
-  onEdit: (row: string[]) => void;
+  onEdit?: (row: string[]) => void;
   onDelete?: (row: string[]) => void;
 }) {
   return (

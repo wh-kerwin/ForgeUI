@@ -363,14 +363,10 @@ export function GeneratedPage({
             ? "detail"
             : null;
   const canAccess = hasPageAccess(page.permissionRole, grantedRoles);
-  const showStats = !isCrudPage && displayStats.length > 0;
+  // CRUD operations only decide which actions exist; the page definition alone
+  // decides which views and metrics are shown.
+  const showStats = displayStats.length > 0;
   const hasRailContent = filtersForList.length > 0 || showStats;
-  const crudListView = views.find((view) => view.type === "list") ?? {
-    type: "list" as const,
-    title: zh ? "列表" : "List",
-  };
-  const renderedViews = isCrudPage ? [crudListView] : views;
-  const renderedActiveView = isCrudPage ? crudListView : activeView;
   // No total is ever inferred from the loaded page size.
   const paginationTotal = selectPaginationTotal(resolvedRuntime);
   const runtimeStatus = resolvedRuntime.query.status;
@@ -660,9 +656,9 @@ export function GeneratedPage({
                     </div>
                   </div>
                 )}
-                {renderedViews.length > 1 && (
+                {views.length > 1 && (
                   <div className="view-tabs" role="tablist">
-                    {renderedViews.map((view, index) => (
+                    {views.map((view, index) => (
                       <button
                         key={`${view.type}-${index}`}
                         type="button"
@@ -688,7 +684,7 @@ export function GeneratedPage({
                   </div>
                 ) : (
                   <PageViewRenderer
-                    view={renderedActiveView}
+                    view={activeView}
                     columns={displayColumns}
                     columnMeta={displayColumnMeta}
                     rows={localRows}
@@ -712,11 +708,17 @@ export function GeneratedPage({
                       }
                       if (detailOperation && rowId(row)) onDetail(detailOperation, rowId(row));
                     }}
-                    onEdit={(row) => {
-                      if (isStreaming || querying || writesDisabled || rowWritesDisabled) return;
-                      openAction("update", row);
-                      if (usesRedirect(interaction.update)) openRedirect("update", rowId(row));
-                    }}
+                    onEdit={
+                      editOperation
+                        ? (row) => {
+                            if (isStreaming || querying || writesDisabled || rowWritesDisabled)
+                              return;
+                            openAction("update", row);
+                            if (usesRedirect(interaction.update))
+                              openRedirect("update", rowId(row));
+                          }
+                        : undefined
+                    }
                     onDelete={
                       deleteOperation
                         ? (row) => {

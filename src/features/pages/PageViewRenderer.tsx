@@ -4,6 +4,7 @@ import { DataTableView } from "./DataTableView";
 import { ChartPageView } from "./ChartPageView";
 import { KanbanView } from "./KanbanView";
 import { PAGE_RENDERER_REGISTRY } from "./pageRendererRegistry";
+import { viewSupports } from "./viewCapabilities";
 
 type Props = {
   view: PageView;
@@ -20,7 +21,8 @@ type Props = {
   serverSort?: boolean;
   onRowsChange: (rows: string[][]) => void;
   onView: (row: string[]) => void;
-  onEdit: (row: string[]) => void;
+  /** Omitted when no update operation is bound; the row action is then not offered. */
+  onEdit?: (row: string[]) => void;
   onDelete?: (row: string[]) => void;
 };
 
@@ -55,8 +57,8 @@ export function PageViewRenderer({
         serverSort={serverSort}
         onSortChange={onSortChange}
         onView={onView}
-        onEdit={onEdit}
-        onDelete={onDelete}
+        onEdit={viewSupports(view.type, "update") ? onEdit : undefined}
+        onDelete={viewSupports(view.type, "delete") ? onDelete : undefined}
       />
     );
   if (view.type === "chart") return <ChartPageView view={view} columns={columns} rows={rows} />;

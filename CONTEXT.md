@@ -32,7 +32,7 @@ Forge UI turns authorized API descriptions into locally stored, runnable busines
 - 数据与结构：已有 runtime selectors、响应绑定、记录身份与结构投影；真实业务响应不能存入模板。
 - 页面修改：`pageRefinement.ts`、`PageDefinitionDiff.tsx`、`PageRefineBox.tsx` 已提供候选修改/差异预览基础，应扩展而非另建一套。
 - 主题：`themePresets.ts` 已有预设。研究时生成页面向 document 根元素设置主题变量，本轮计划改为页面作用域隔离。
-- 已定位的问题：研究时 CRUD 操作会触发强制列表并隐藏统计；本轮 T01 修正该规则。修复完成后应更新此处为真实状态。
+- CRUD 与视图：T01 起 CRUD 操作只决定可用操作，不再强制列表或隐藏统计；行内编辑/删除只在已绑定对应操作且视图注册了该能力（`viewSupports`）时出现，图表不提供写操作。
 - A2UI：研究参考上游 v1.0 文档；SDK 安装、版本兼容及适配尚未实施，不是当前生产依赖。
 
 ## Planned concepts (not implemented yet)
