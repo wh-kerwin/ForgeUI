@@ -1,0 +1,3 @@
+# Prettier and CI use LF; keep working copies LF on Windows too.
+* text=auto eol=lf
+*.png binary
