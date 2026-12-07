@@ -41,7 +41,7 @@ Forge UI turns authorized API descriptions into locally stored, runnable busines
 
 - **Blueprint**：客户端实现的固定页面骨架。`management-v1` 与 `dashboard-v1` 决定插槽、数量限制和响应式规则。
 - **Business Catalog**：模型和渲染器共享的业务组件能力目录；声明属性、插槽、数据引用和动作能力，不允许任意代码。
-- **Presentation**：v2 页面定义的可选展示扩展，包含骨架、组件稳定 ID、插槽和属性；不包含真实 records。
+- **Presentation**：v2 页面定义的可选展示扩展，包含骨架、组件稳定 ID、插槽和属性；不包含真实 records。T02 起契约、TS/Rust 校验和 Rust DTO 已支持（共享 fixture 在 `contracts/fixtures/presentation/`）；渲染、生成和 v2 持久化尚未接通，宿主保存带 presentation 的 v2 会被拒绝。
 - **Project Design Policy**：宿主维护的项目主题与密度；新项目默认 enterprise-blue，旧项目保持原主题直到用户显式选择。
 - **Page Edit Policy**：宿主维护的布局、主题、字段、操作和组件锁，模型不可解除。
 - **Page Revision**：结构提交的并发校验编号；候选必须基于当前修订，失败不产生部分写入。

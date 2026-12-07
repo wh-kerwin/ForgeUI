@@ -245,6 +245,40 @@ mod tests {
     }
 
     #[test]
+    fn accepted_presentation_fixtures_roundtrip_through_typed_dto() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../contracts/fixtures/presentation");
+        let manifest: Value =
+            serde_json::from_slice(&std::fs::read(dir.join("manifest.json")).unwrap()).unwrap();
+        let mut accepted = 0;
+        for case in manifest["cases"].as_array().unwrap() {
+            let raw = std::fs::read_to_string(dir.join(case["file"].as_str().unwrap())).unwrap();
+            let decoded = decode_page_document(&raw);
+            assert_eq!(decoded.is_ok(), case["accepted"] == true, "{}", case["id"]);
+            let Ok(decoded) = decoded else { continue };
+            accepted += 1;
+            let PageDocument::V2(page) = decoded.page else {
+                panic!("expected v2")
+            };
+            assert!(page.presentation.is_some());
+            let value: Value = serde_json::from_str(&raw).unwrap();
+            assert_eq!(
+                serde_json::to_value(&page).unwrap(),
+                value,
+                "{}",
+                case["id"]
+            );
+            // A second decode keeps identical component IDs and order.
+            let again = decode_page_document(&serde_json::to_string(&page).unwrap()).unwrap();
+            let PageDocument::V2(again) = again.page else {
+                panic!("expected v2")
+            };
+            assert_eq!(again, page);
+        }
+        assert!(accepted >= 2);
+    }
+
+    #[test]
     fn optional_metadata_style_and_recursive_views_roundtrip() {
         let mut value = mapped();
         value["layout"] = json!("modal");

@@ -406,6 +406,7 @@ fn validate_domain(value: &Value) -> Result<(), Vec<PageIssue>> {
         );
     }
     validate_metrics(value, &field_keys, &mut issues);
+    validate_presentation(value, &field_keys, &mut issues);
     if issues.is_empty() {
         Ok(())
     } else {
@@ -515,6 +516,222 @@ fn validate_metrics(value: &Value, field_keys: &HashSet<&str>, issues: &mut Vec<
                 }
                 if metric.get("fieldKey").is_some() {
                     mixed(issues, "fieldKey");
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Per-type instance limits, kept identical to `PRESENTATION_TYPE_LIMITS` in TS.
+const PRESENTATION_TYPE_LIMITS: &[(&str, usize)] = &[
+    ("PageHeader", 1),
+    ("FilterBar", 1),
+    ("MetricGroup", 1),
+    ("BusinessTable", 1),
+    ("TrendChart", 2),
+    ("DetailPanel", 1),
+    ("MutationForm", 2),
+    ("ActionBar", 1),
+];
+
+fn collect_views<'a>(view: &'a Value, views: &mut std::collections::HashMap<&'a str, &'a Value>) {
+    if let Some(key) = view["key"].as_str() {
+        views.entry(key).or_insert(view);
+    }
+    match view["type"].as_str() {
+        Some("tabs") => {
+            for item in view["items"].as_array().into_iter().flatten() {
+                collect_views(&item["view"], views);
+            }
+        }
+        Some("split") => {
+            collect_views(&view["left"], views);
+            collect_views(&view["right"], views);
+        }
+        _ => {}
+    }
+}
+
+/// Presentation components may only reference structure the definition already
+/// declares. Diagnostics carry codes and paths, never the referenced values.
+fn validate_presentation(value: &Value, field_keys: &HashSet<&str>, issues: &mut Vec<PageIssue>) {
+    let Some(components) = value["presentation"]["components"].as_array() else {
+        return;
+    };
+    let mut views = std::collections::HashMap::new();
+    for view in value["views"].as_array().into_iter().flatten() {
+        collect_views(view, &mut views);
+    }
+    let keys = |name: &str| -> HashSet<&str> {
+        value[name]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|item| item["key"].as_str())
+            .collect()
+    };
+    let filter_keys = keys("filters");
+    let metric_keys = keys("metrics");
+    let operation_keys = keys("operations");
+    let operation = |key: &str| {
+        value["operations"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|operation| operation["key"] == key)
+    };
+    let missing = |issues: &mut Vec<PageIssue>, path: String| {
+        issues.push(PageIssue::error(
+            "PAGE_V2_PRESENTATION_REFERENCE_INVALID",
+            &path,
+            "reference",
+            "展示组件必须引用页面定义中已存在的结构",
+        ));
+    };
+    let wrong_type = |issues: &mut Vec<PageIssue>, path: String| {
+        issues.push(PageIssue::error(
+            "PAGE_V2_PRESENTATION_REFERENCE_TYPE_INVALID",
+            &path,
+            "reference",
+            "展示组件引用的视图或操作类型不匹配",
+        ));
+    };
+    let each =
+        |issues: &mut Vec<PageIssue>, list: &Value, allowed: &HashSet<&str>, path: String| {
+            for (index, key) in list.as_array().into_iter().flatten().enumerate() {
+                if !key.as_str().is_some_and(|key| allowed.contains(key)) {
+                    missing(issues, format!("{path}/{index}"));
+                }
+            }
+        };
+    let mut seen = HashSet::new();
+    let mut counts = std::collections::HashMap::<&str, usize>::new();
+    for (index, component) in components.iter().enumerate() {
+        let path = format!("/presentation/components/{index}");
+        let props_path = format!("{path}/props");
+        let props = &component["props"];
+        if !seen.insert(component["id"].as_str().unwrap_or("")) {
+            issues.push(PageIssue::error(
+                "PAGE_V2_PRESENTATION_DUPLICATE_ID",
+                &format!("{path}/id"),
+                "reference",
+                "展示组件 id 必须在页面内唯一",
+            ));
+        }
+        let kind = component["type"].as_str().unwrap_or("");
+        let count = counts.entry(kind).or_default();
+        *count += 1;
+        let limit = PRESENTATION_TYPE_LIMITS
+            .iter()
+            .find(|(name, _)| *name == kind)
+            .map_or(0, |(_, limit)| *limit);
+        if *count > limit {
+            issues.push(PageIssue::error(
+                "PAGE_V2_PRESENTATION_SLOT_LIMIT",
+                &path,
+                "reference",
+                "该类型展示组件数量超过插槽上限",
+            ));
+        }
+        match kind {
+            "FilterBar" => each(
+                issues,
+                &props["filterKeys"],
+                &filter_keys,
+                format!("{props_path}/filterKeys"),
+            ),
+            "MetricGroup" => each(
+                issues,
+                &props["metricKeys"],
+                &metric_keys,
+                format!("{props_path}/metricKeys"),
+            ),
+            "BusinessTable" | "TrendChart" => {
+                let expected = if kind == "BusinessTable" {
+                    "list"
+                } else {
+                    "chart"
+                };
+                let view_path = format!("{props_path}/viewKey");
+                match props["viewKey"].as_str().and_then(|key| views.get(key)) {
+                    None => missing(issues, view_path),
+                    Some(view) if view["type"] != expected => wrong_type(issues, view_path),
+                    Some(view) => {
+                        if kind == "BusinessTable" {
+                            let columns = view["fieldKeys"]
+                                .as_array()
+                                .into_iter()
+                                .flatten()
+                                .filter_map(Value::as_str)
+                                .collect::<HashSet<_>>();
+                            each(
+                                issues,
+                                &props["columnKeys"],
+                                &columns,
+                                format!("{props_path}/columnKeys"),
+                            );
+                        }
+                    }
+                }
+            }
+            "DetailPanel" | "MutationForm" => {
+                let roles: &[&str] = if kind == "DetailPanel" {
+                    &["detail"]
+                } else {
+                    &["create", "update"]
+                };
+                let reference_path = format!("{props_path}/operationRef");
+                match props["operationRef"].as_str().and_then(operation) {
+                    None => missing(issues, reference_path),
+                    Some(found)
+                        if !found["role"]
+                            .as_str()
+                            .is_some_and(|role| roles.contains(&role)) =>
+                    {
+                        wrong_type(issues, reference_path)
+                    }
+                    Some(found) => {
+                        let body_keys = found["bodySchema"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter_map(|field| field["key"].as_str())
+                            .collect::<HashSet<_>>();
+                        let allowed = if kind == "DetailPanel" {
+                            field_keys
+                        } else {
+                            &body_keys
+                        };
+                        each(
+                            issues,
+                            &props["fieldKeys"],
+                            allowed,
+                            format!("{props_path}/fieldKeys"),
+                        );
+                    }
+                }
+            }
+            "ActionBar" => {
+                let refs = &props["operationRefs"];
+                each(
+                    issues,
+                    refs,
+                    &operation_keys,
+                    format!("{props_path}/operationRefs"),
+                );
+                if let Some(primary) = props["primaryOperationRef"].as_str() {
+                    if !refs
+                        .as_array()
+                        .is_some_and(|refs| refs.iter().any(|item| item == primary))
+                    {
+                        issues.push(PageIssue::error(
+                            "PAGE_V2_PRESENTATION_PRIMARY_ACTION_INVALID",
+                            &format!("{props_path}/primaryOperationRef"),
+                            "reference",
+                            "主要操作必须是操作栏中已列出的操作",
+                        ));
+                    }
                 }
             }
             _ => {}
@@ -670,6 +887,54 @@ mod tests {
         let value = serde_json::json!({"extra": vec![Value::Null; 20001]});
         let issues = validate_definition(&value).unwrap_err();
         assert_eq!(issues[0].code, "PAGE_V2_INPUT_LIMIT_EXCEEDED");
+    }
+
+    #[test]
+    fn shared_presentation_fixtures_match_typescript_verdicts() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let directory = root.join("contracts/fixtures/presentation");
+        let manifest: Value =
+            serde_json::from_slice(&fs::read(directory.join("manifest.json")).unwrap()).unwrap();
+        for case in manifest["cases"].as_array().unwrap() {
+            let name = case["file"].as_str().unwrap();
+            let value: Value =
+                serde_json::from_slice(&fs::read(directory.join(name)).unwrap()).unwrap();
+            let schema = super::super::page_definition_v2_schema::validate_v2(&value);
+            assert_eq!(
+                schema.is_ok(),
+                case["accepted"] == true || case["schemaAccepted"] == true,
+                "schema {name}: {schema:?}"
+            );
+            let result = validate_raw(value);
+            assert_eq!(
+                result.is_ok(),
+                case["accepted"].as_bool().unwrap(),
+                "presentation fixture {name}: {result:?}"
+            );
+            if let Some(code) = case["issueCode"].as_str() {
+                let issues = result.unwrap_err();
+                assert!(
+                    issues.iter().any(|issue| issue.code == code
+                        && issue.path == case["issuePath"].as_str().unwrap()
+                        && issue.stage == "reference"),
+                    "expected {code} for {name}: {issues:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn presentation_diagnostics_do_not_echo_reference_values() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let raw =
+            fs::read(root.join("contracts/fixtures/presentation/filter-missing.json")).unwrap();
+        let mut value: Value = serde_json::from_slice(&raw).unwrap();
+        value["presentation"]["components"][1]["props"]["filterKeys"] =
+            serde_json::json!(["secret-marker-filter"]);
+        let issues = validate_raw(value).unwrap_err();
+        assert!(!serde_json::to_string(&issues)
+            .unwrap()
+            .contains("secret-marker"));
     }
 
     #[test]

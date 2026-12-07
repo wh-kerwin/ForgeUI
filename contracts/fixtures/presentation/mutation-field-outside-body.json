@@ -1,0 +1,198 @@
+{
+  "version": 2,
+  "title": "Orders",
+  "description": "Presentation fixture",
+  "dataSources": {
+    "primary": {
+      "operationRef": "orders.list",
+      "itemsPointer": "/data/items",
+      "totalPointer": "/data/total",
+      "rowKeyPointer": "/id"
+    }
+  },
+  "fields": [
+    {
+      "key": "orderId",
+      "label": "Order ID",
+      "valuePointer": "/id",
+      "type": "string"
+    },
+    {
+      "key": "customer",
+      "label": "Customer",
+      "valuePointer": "/customer",
+      "type": "string"
+    },
+    {
+      "key": "amount",
+      "label": "Amount",
+      "valuePointer": "/amount",
+      "type": "money"
+    }
+  ],
+  "filters": [
+    {
+      "key": "keyword",
+      "fieldKey": "customer",
+      "queryParam": "q",
+      "operator": "contains",
+      "inputType": "string"
+    }
+  ],
+  "operations": [
+    {
+      "key": "orders.list",
+      "apiDocumentId": "orders-doc",
+      "operation_id": "listOrders",
+      "method": "GET",
+      "path": "/orders",
+      "role": "list"
+    },
+    {
+      "key": "orders.detail",
+      "apiDocumentId": "orders-doc",
+      "operation_id": "getOrder",
+      "method": "GET",
+      "path": "/orders/{id}",
+      "role": "detail",
+      "parameterMapping": {
+        "path": [
+          {
+            "param": "id",
+            "fieldKey": "orderId"
+          }
+        ]
+      }
+    },
+    {
+      "key": "orders.update",
+      "apiDocumentId": "orders-doc",
+      "operation_id": "updateOrder",
+      "method": "PATCH",
+      "path": "/orders/{id}",
+      "role": "update",
+      "bodySchema": [
+        {
+          "key": "customer",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "parameterMapping": {
+        "path": [
+          {
+            "param": "id",
+            "fieldKey": "orderId"
+          }
+        ],
+        "body": [
+          {
+            "param": "customer",
+            "bodyFieldKey": "customer"
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "key": "ordersList",
+      "type": "list",
+      "dataSourceRef": "primary",
+      "fieldKeys": ["orderId", "customer", "amount"]
+    },
+    {
+      "key": "amountChart",
+      "type": "chart",
+      "dataSourceRef": "primary",
+      "title": "Amount by customer",
+      "chartType": "bar",
+      "xFieldKey": "customer",
+      "yFieldKey": "amount"
+    }
+  ],
+  "metrics": [
+    {
+      "key": "pageCount",
+      "label": "Orders",
+      "scope": "currentPage",
+      "aggregation": "count"
+    }
+  ],
+  "presentation": {
+    "version": 1,
+    "catalogId": "forge-business-v1",
+    "blueprintId": "management-v1",
+    "components": [
+      {
+        "id": "header",
+        "type": "PageHeader",
+        "slot": "header",
+        "props": {}
+      },
+      {
+        "id": "filters",
+        "type": "FilterBar",
+        "slot": "filters",
+        "props": {
+          "filterKeys": ["keyword"]
+        }
+      },
+      {
+        "id": "summary",
+        "type": "MetricGroup",
+        "slot": "summary",
+        "props": {
+          "metricKeys": ["pageCount"]
+        }
+      },
+      {
+        "id": "ordersTable",
+        "type": "BusinessTable",
+        "slot": "content",
+        "props": {
+          "viewKey": "ordersList",
+          "density": "compact",
+          "columnKeys": ["orderId", "amount"]
+        }
+      },
+      {
+        "id": "amountChart",
+        "type": "TrendChart",
+        "slot": "charts",
+        "props": {
+          "viewKey": "amountChart"
+        }
+      },
+      {
+        "id": "detail",
+        "type": "DetailPanel",
+        "slot": "overlay",
+        "props": {
+          "operationRef": "orders.detail",
+          "display": "drawer",
+          "fieldKeys": ["orderId"]
+        }
+      },
+      {
+        "id": "editForm",
+        "type": "MutationForm",
+        "slot": "overlay",
+        "props": {
+          "operationRef": "orders.update",
+          "display": "drawer",
+          "fieldKeys": ["amount"]
+        }
+      },
+      {
+        "id": "actions",
+        "type": "ActionBar",
+        "slot": "actions",
+        "props": {
+          "operationRefs": ["orders.update"],
+          "primaryOperationRef": "orders.update"
+        }
+      }
+    ]
+  }
+}
