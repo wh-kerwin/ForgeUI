@@ -11,6 +11,8 @@
     "build": "tsc -b && vite build",
     "test": "node --loader ./scripts/typescript-test-loader.mjs --test tests/*.test.ts",
     "test:ui": "vitest run --config vitest.config.ts",
+    "test:visual": "node scripts/test-controlled-ui.mjs --mode visual",
+    "test:e2e": "node scripts/test-controlled-ui.mjs --mode e2e",
     "contract:generate": "node scripts/generate-page-contract.mjs",
     "contract:check": "node scripts/generate-page-contract.mjs --check",
     "evaluate": "node scripts/evaluate-business-generation.mjs",
