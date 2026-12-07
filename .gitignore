@@ -8,3 +8,4 @@ src-tauri/target-msrv-1.88/
 src-tauri/tauri.updater.release.json
 .codegraph
 .eslint-report.json
+artifacts/
