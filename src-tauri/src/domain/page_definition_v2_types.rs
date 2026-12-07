@@ -28,6 +28,8 @@ pub struct PageDefinitionV2 {
     pub views: Vec<View>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub metrics: Vec<Metric>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub presentation: Option<Presentation>,
 }
 
 // Private serde representation. It is reached only after validate_raw succeeds.
@@ -49,6 +51,7 @@ struct DefinitionWire {
     views: Vec<View>,
     #[serde(default)]
     metrics: Vec<Metric>,
+    presentation: Option<Presentation>,
 }
 
 impl<'de> Deserialize<'de> for PageDefinitionV2 {
@@ -85,6 +88,7 @@ pub(super) fn decode_validated(
         operations: wire.operations,
         views: wire.views,
         metrics: wire.metrics,
+        presentation: wire.presentation,
     })
 }
 
@@ -121,6 +125,139 @@ pub struct Metric {
     pub operation_ref: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value_pointer: Option<String>,
+}
+
+/// Optional controlled-layout extension. Reached only after schema and domain
+/// validation, so slots and references are already known to be consistent.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Presentation {
+    pub version: PresentationVersion,
+    pub catalog_id: CatalogId,
+    pub blueprint_id: BlueprintId,
+    pub components: Vec<PresentationComponent>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "f64", into = "u8")]
+pub enum PresentationVersion {
+    V1,
+}
+impl TryFrom<f64> for PresentationVersion {
+    type Error = &'static str;
+    fn try_from(value: f64) -> Result<Self, Self::Error> {
+        if value == 1.0 {
+            Ok(Self::V1)
+        } else {
+            Err("unsupported presentation version")
+        }
+    }
+}
+impl From<PresentationVersion> for u8 {
+    fn from(_: PresentationVersion) -> Self {
+        1
+    }
+}
+
+/// Components are tagged by `type`; each variant's slot is fixed by the schema.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type", deny_unknown_fields)]
+pub enum PresentationComponent {
+    PageHeader {
+        id: String,
+        slot: String,
+        props: PageHeaderProps,
+    },
+    FilterBar {
+        id: String,
+        slot: String,
+        props: FilterBarProps,
+    },
+    MetricGroup {
+        id: String,
+        slot: String,
+        props: MetricGroupProps,
+    },
+    BusinessTable {
+        id: String,
+        slot: String,
+        props: BusinessTableProps,
+    },
+    TrendChart {
+        id: String,
+        slot: String,
+        props: TrendChartProps,
+    },
+    DetailPanel {
+        id: String,
+        slot: String,
+        props: OverlayProps,
+    },
+    MutationForm {
+        id: String,
+        slot: String,
+        props: OverlayProps,
+    },
+    ActionBar {
+        id: String,
+        slot: String,
+        props: ActionBarProps,
+    },
+}
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PageHeaderProps {}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FilterBarProps {
+    pub filter_keys: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "optional_integer",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub collapse_after: Option<u32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MetricGroupProps {
+    pub metric_keys: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BusinessTableProps {
+    pub view_key: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub density: Option<TableDensity>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub column_keys: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TrendChartProps {
+    pub view_key: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OverlayProps {
+    pub operation_ref: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display: Option<OverlayDisplay>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub field_keys: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ActionBarProps {
+    pub operation_refs: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub primary_operation_ref: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -165,6 +302,10 @@ string_enum!(SortOrder { Asc => "asc", Desc => "desc" });
 string_enum!(ChartType { Bar => "bar", Line => "line", Pie => "pie" });
 string_enum!(Radius { None => "none", Sm => "sm", Md => "md", Lg => "lg", Full => "full" });
 string_enum!(Density { Compact => "compact", Comfortable => "comfortable", Relaxed => "relaxed" });
+string_enum!(CatalogId { ForgeBusinessV1 => "forge-business-v1" });
+string_enum!(BlueprintId { ManagementV1 => "management-v1", DashboardV1 => "dashboard-v1" });
+string_enum!(TableDensity { Compact => "compact", Comfortable => "comfortable" });
+string_enum!(OverlayDisplay { Drawer => "drawer", Modal => "modal" });
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

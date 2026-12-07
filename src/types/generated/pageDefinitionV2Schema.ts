@@ -105,9 +105,379 @@ export const pageDefinitionV2Schema = {
       "items": {
         "$ref": "#/$defs/metric"
       }
+    },
+    "presentation": {
+      "$ref": "#/$defs/presentation"
     }
   },
   "$defs": {
+    "componentId": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+    },
+    "keyRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "operationRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "keyRefList": {
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/keyRef"
+      }
+    },
+    "overlayDisplay": {
+      "enum": [
+        "drawer",
+        "modal"
+      ]
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "catalogId",
+        "blueprintId",
+        "components"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "catalogId": {
+          "const": "forge-business-v1"
+        },
+        "blueprintId": {
+          "enum": [
+            "management-v1",
+            "dashboard-v1"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/presentationComponent"
+          }
+        }
+      }
+    },
+    "presentationComponent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "slot",
+            "props"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "type": {
+              "const": "PageHeader"
+            },
+            "slot": {
+              "const": "header"
+            },
+            "props": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "slot",
+            "props"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "type": {
+              "const": "FilterBar"
+            },
+            "slot": {
+              "const": "filters"
+            },
+            "props": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "filterKeys"
+              ],
+              "properties": {
+                "filterKeys": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/keyRef"
+                  }
+                },
+                "collapseAfter": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "slot",
+            "props"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "type": {
+              "const": "MetricGroup"
+            },
+            "slot": {
+              "const": "summary"
+            },
+            "props": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "metricKeys"
+              ],
+              "properties": {
+                "metricKeys": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/keyRef"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "slot",
+            "props"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "type": {
+              "const": "BusinessTable"
+            },
+            "slot": {
+              "const": "content"
+            },
+            "props": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "viewKey"
+              ],
+              "properties": {
+                "viewKey": {
+                  "$ref": "#/$defs/keyRef"
+                },
+                "density": {
+                  "enum": [
+                    "compact",
+                    "comfortable"
+                  ]
+                },
+                "columnKeys": {
+                  "$ref": "#/$defs/keyRefList"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "slot",
+            "props"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "type": {
+              "const": "TrendChart"
+            },
+            "slot": {
+              "const": "charts"
+            },
+            "props": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "viewKey"
+              ],
+              "properties": {
+                "viewKey": {
+                  "$ref": "#/$defs/keyRef"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "slot",
+            "props"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "type": {
+              "const": "DetailPanel"
+            },
+            "slot": {
+              "const": "overlay"
+            },
+            "props": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operationRef"
+              ],
+              "properties": {
+                "operationRef": {
+                  "$ref": "#/$defs/operationRef"
+                },
+                "display": {
+                  "$ref": "#/$defs/overlayDisplay"
+                },
+                "fieldKeys": {
+                  "$ref": "#/$defs/keyRefList"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "slot",
+            "props"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "type": {
+              "const": "MutationForm"
+            },
+            "slot": {
+              "const": "overlay"
+            },
+            "props": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operationRef"
+              ],
+              "properties": {
+                "operationRef": {
+                  "$ref": "#/$defs/operationRef"
+                },
+                "display": {
+                  "$ref": "#/$defs/overlayDisplay"
+                },
+                "fieldKeys": {
+                  "$ref": "#/$defs/keyRefList"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "slot",
+            "props"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "type": {
+              "const": "ActionBar"
+            },
+            "slot": {
+              "const": "actions"
+            },
+            "props": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operationRefs"
+              ],
+              "properties": {
+                "operationRefs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/operationRef"
+                  }
+                },
+                "primaryOperationRef": {
+                  "$ref": "#/$defs/operationRef"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "pointer": {
       "type": "string",
       "pattern": "^(?:/(?:[^~/]|~0|~1)*)*$"

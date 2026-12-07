@@ -54,6 +54,12 @@ export default tseslint.config(
       "no-console": ["warn", { allow: ["warn", "error"] }],
     },
   },
+  {
+    // Emitted by json-schema-to-typescript and never hand-edited; an empty, closed
+    // props object in the schema (PageHeader) is generated as `{}`.
+    files: ["src/types/generated/**/*.ts"],
+    rules: { "@typescript-eslint/no-empty-object-type": "off" },
+  },
 );
 
 // Keeps formatting rules in one place. Install eslint-config-prettier to replace

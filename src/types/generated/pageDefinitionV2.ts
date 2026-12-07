@@ -493,6 +493,283 @@ export type View =
       right: View;
       splitRatio?: number;
     };
+export type PresentationComponent =
+  | {
+      id: ComponentId;
+      type: "PageHeader";
+      slot: "header";
+      props: {};
+    }
+  | {
+      id: ComponentId;
+      type: "FilterBar";
+      slot: "filters";
+      props: {
+        /**
+         * @maxItems 20
+         */
+        filterKeys:
+          | []
+          | [KeyRef]
+          | [KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef]
+          | [KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef, KeyRef]
+          | [
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+            ]
+          | [
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+            ]
+          | [
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+            ]
+          | [
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+            ]
+          | [
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+            ]
+          | [
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+            ]
+          | [
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+              KeyRef,
+            ];
+        collapseAfter?: number;
+      };
+    }
+  | {
+      id: ComponentId;
+      type: "MetricGroup";
+      slot: "summary";
+      props: {
+        /**
+         * @minItems 1
+         * @maxItems 4
+         */
+        metricKeys: [KeyRef] | [KeyRef, KeyRef] | [KeyRef, KeyRef, KeyRef] | [KeyRef, KeyRef, KeyRef, KeyRef];
+      };
+    }
+  | {
+      id: ComponentId;
+      type: "BusinessTable";
+      slot: "content";
+      props: {
+        viewKey: KeyRef;
+        density?: "compact" | "comfortable";
+        columnKeys?: KeyRefList;
+      };
+    }
+  | {
+      id: ComponentId;
+      type: "TrendChart";
+      slot: "charts";
+      props: {
+        viewKey: KeyRef;
+      };
+    }
+  | {
+      id: ComponentId;
+      type: "DetailPanel";
+      slot: "overlay";
+      props: {
+        operationRef: OperationRef;
+        display?: OverlayDisplay;
+        fieldKeys?: KeyRefList;
+      };
+    }
+  | {
+      id: ComponentId;
+      type: "MutationForm";
+      slot: "overlay";
+      props: {
+        operationRef: OperationRef;
+        display?: OverlayDisplay;
+        fieldKeys?: KeyRefList;
+      };
+    }
+  | {
+      id: ComponentId;
+      type: "ActionBar";
+      slot: "actions";
+      props: {
+        /**
+         * @minItems 1
+         * @maxItems 10
+         */
+        operationRefs:
+          | [OperationRef]
+          | [OperationRef, OperationRef]
+          | [OperationRef, OperationRef, OperationRef]
+          | [OperationRef, OperationRef, OperationRef, OperationRef]
+          | [OperationRef, OperationRef, OperationRef, OperationRef, OperationRef]
+          | [OperationRef, OperationRef, OperationRef, OperationRef, OperationRef, OperationRef]
+          | [OperationRef, OperationRef, OperationRef, OperationRef, OperationRef, OperationRef, OperationRef]
+          | [
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+            ]
+          | [
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+            ]
+          | [
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+              OperationRef,
+            ];
+        primaryOperationRef?: OperationRef;
+      };
+    };
+export type ComponentId = string;
+export type KeyRef = string;
+/**
+ * @maxItems 50
+ */
+export type KeyRefList = KeyRef[];
+export type OperationRef = string;
+export type OverlayDisplay = "drawer" | "modal";
 
 export interface ForgeUIPageDefinitionV2 {
   version: 2;
@@ -1001,6 +1278,7 @@ export interface ForgeUIPageDefinitionV2 {
         Metric,
         Metric,
       ];
+  presentation?: Presentation;
 }
 export interface StyleTokens {
   primary?: Color;
@@ -1127,4 +1405,168 @@ export interface Metric {
   fieldKey?: string;
   operationRef?: string;
   valuePointer?: Pointer;
+}
+export interface Presentation {
+  version: 1;
+  catalogId: "forge-business-v1";
+  blueprintId: "management-v1" | "dashboard-v1";
+  /**
+   * @minItems 1
+   * @maxItems 16
+   */
+  components:
+    | [PresentationComponent]
+    | [PresentationComponent, PresentationComponent]
+    | [PresentationComponent, PresentationComponent, PresentationComponent]
+    | [PresentationComponent, PresentationComponent, PresentationComponent, PresentationComponent]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ]
+    | [
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+        PresentationComponent,
+      ];
 }

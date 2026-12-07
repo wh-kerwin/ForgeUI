@@ -1,0 +1,150 @@
+{
+  "cases": [
+    {
+      "id": "management-valid",
+      "file": "management-valid.json",
+      "accepted": true
+    },
+    {
+      "id": "dashboard-valid",
+      "file": "dashboard-valid.json",
+      "accepted": true
+    },
+    {
+      "id": "unknown-type",
+      "file": "unknown-type.json",
+      "accepted": false
+    },
+    {
+      "id": "wrong-slot",
+      "file": "wrong-slot.json",
+      "accepted": false
+    },
+    {
+      "id": "over-sixteen",
+      "file": "over-sixteen.json",
+      "accepted": false
+    },
+    {
+      "id": "unknown-prop",
+      "file": "unknown-prop.json",
+      "accepted": false
+    },
+    {
+      "id": "unknown-presentation-field",
+      "file": "unknown-presentation-field.json",
+      "accepted": false
+    },
+    {
+      "id": "invalid-id",
+      "file": "invalid-id.json",
+      "accepted": false
+    },
+    {
+      "id": "metric-group-over-four",
+      "file": "metric-group-over-four.json",
+      "accepted": false
+    },
+    {
+      "id": "unknown-blueprint",
+      "file": "unknown-blueprint.json",
+      "accepted": false
+    },
+    {
+      "id": "duplicate-id",
+      "file": "duplicate-id.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_DUPLICATE_ID",
+      "issuePath": "/presentation/components/4/id"
+    },
+    {
+      "id": "slot-limit",
+      "file": "slot-limit.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_SLOT_LIMIT",
+      "issuePath": "/presentation/components/8"
+    },
+    {
+      "id": "table-view-type",
+      "file": "table-view-type.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_REFERENCE_TYPE_INVALID",
+      "issuePath": "/presentation/components/3/props/viewKey"
+    },
+    {
+      "id": "chart-view-missing",
+      "file": "chart-view-missing.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_REFERENCE_INVALID",
+      "issuePath": "/presentation/components/4/props/viewKey"
+    },
+    {
+      "id": "filter-missing",
+      "file": "filter-missing.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_REFERENCE_INVALID",
+      "issuePath": "/presentation/components/1/props/filterKeys/0"
+    },
+    {
+      "id": "metric-missing",
+      "file": "metric-missing.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_REFERENCE_INVALID",
+      "issuePath": "/presentation/components/2/props/metricKeys/1"
+    },
+    {
+      "id": "column-outside-view",
+      "file": "column-outside-view.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_REFERENCE_INVALID",
+      "issuePath": "/presentation/components/3/props/columnKeys/1"
+    },
+    {
+      "id": "mutation-role",
+      "file": "mutation-role.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_REFERENCE_TYPE_INVALID",
+      "issuePath": "/presentation/components/6/props/operationRef"
+    },
+    {
+      "id": "mutation-field-outside-body",
+      "file": "mutation-field-outside-body.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_REFERENCE_INVALID",
+      "issuePath": "/presentation/components/6/props/fieldKeys/0"
+    },
+    {
+      "id": "detail-role",
+      "file": "detail-role.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_REFERENCE_TYPE_INVALID",
+      "issuePath": "/presentation/components/5/props/operationRef"
+    },
+    {
+      "id": "action-missing",
+      "file": "action-missing.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_REFERENCE_INVALID",
+      "issuePath": "/presentation/components/7/props/operationRefs/0"
+    },
+    {
+      "id": "primary-action-outside",
+      "file": "primary-action-outside.json",
+      "accepted": false,
+      "schemaAccepted": true,
+      "issueCode": "PAGE_V2_PRESENTATION_PRIMARY_ACTION_INVALID",
+      "issuePath": "/presentation/components/7/props/primaryOperationRef"
+    }
+  ]
+}

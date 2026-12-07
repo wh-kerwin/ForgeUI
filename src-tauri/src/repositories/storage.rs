@@ -851,6 +851,15 @@ mod artifact_tests {
     }
 
     #[test]
+    fn a_v2_presentation_is_refused_rather_than_projected_into_a_v1_payload() {
+        // Until v2 persistence lands (T11), a presented definition must fail loudly,
+        // never be saved as a v1 page with its presentation silently dropped.
+        let raw = include_str!("../../../contracts/fixtures/presentation/management-valid.json");
+        let error = safe_artifact_payload(raw).unwrap_err();
+        assert!(!error.contains("ordersTable"), "{error}");
+    }
+
+    #[test]
     fn unknown_formats_and_v2_writes_are_rejected() {
         let mut db = memory_db();
         let documents = [

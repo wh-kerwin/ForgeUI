@@ -572,6 +572,143 @@ function referenceIssues(definition: ForgeUIPageDefinitionV2): PageIssue[] {
   return issues;
 }
 
+type PresentationComponent = NonNullable<
+  ForgeUIPageDefinitionV2["presentation"]
+>["components"][number];
+
+/** Per-type instance limits; T04 moves these into the shared business catalog. */
+export const PRESENTATION_TYPE_LIMITS: Readonly<Record<PresentationComponent["type"], number>> = {
+  PageHeader: 1,
+  FilterBar: 1,
+  MetricGroup: 1,
+  BusinessTable: 1,
+  TrendChart: 2,
+  DetailPanel: 1,
+  MutationForm: 2,
+  ActionBar: 1,
+};
+
+/**
+ * Presentation components only reference structure that already exists in the
+ * definition. Diagnostics carry codes and paths, never the referenced values.
+ */
+function presentationIssues(definition: ForgeUIPageDefinitionV2): PageIssue[] {
+  const presentation = definition.presentation;
+  if (!presentation) return [];
+  const issues: PageIssue[] = [];
+  const views = new Map<string, ForgeUIPageDefinitionV2["views"][number]>();
+  const collect = (view: ForgeUIPageDefinitionV2["views"][number]) => {
+    if (!views.has(view.key)) views.set(view.key, view);
+    if (view.type === "tabs") view.items.forEach((item) => collect(item.view));
+    if (view.type === "split") [view.left, view.right].forEach(collect);
+  };
+  definition.views.forEach(collect);
+  const fieldKeys = new Set(definition.fields.map((field) => field.key));
+  const filterKeys = new Set(definition.filters.map((filter) => filter.key));
+  const metricKeys = new Set((definition.metrics ?? []).map((metric) => metric.key));
+  const operations = new Map(definition.operations.map((operation) => [operation.key, operation]));
+  const missing = (path: string) =>
+    issues.push(
+      pageIssue(
+        "PAGE_V2_PRESENTATION_REFERENCE_INVALID",
+        path,
+        "reference",
+        "展示组件必须引用页面定义中已存在的结构",
+      ),
+    );
+  const wrongType = (path: string) =>
+    issues.push(
+      pageIssue(
+        "PAGE_V2_PRESENTATION_REFERENCE_TYPE_INVALID",
+        path,
+        "reference",
+        "展示组件引用的视图或操作类型不匹配",
+      ),
+    );
+  const each = (keys: readonly string[] | undefined, allowed: Set<string>, path: string) =>
+    (keys ?? []).forEach((key, index) => {
+      if (!allowed.has(key)) missing(`${path}/${index}`);
+    });
+  const seen = new Set<string>();
+  const counts = new Map<string, number>();
+  presentation.components.forEach((component, index) => {
+    const path = `/presentation/components/${index}`;
+    if (seen.has(component.id))
+      issues.push(
+        pageIssue(
+          "PAGE_V2_PRESENTATION_DUPLICATE_ID",
+          `${path}/id`,
+          "reference",
+          "展示组件 id 必须在页面内唯一",
+        ),
+      );
+    seen.add(component.id);
+    const count = (counts.get(component.type) ?? 0) + 1;
+    counts.set(component.type, count);
+    if (count > PRESENTATION_TYPE_LIMITS[component.type])
+      issues.push(
+        pageIssue(
+          "PAGE_V2_PRESENTATION_SLOT_LIMIT",
+          path,
+          "reference",
+          "该类型展示组件数量超过插槽上限",
+        ),
+      );
+    const props = `${path}/props`;
+    switch (component.type) {
+      case "FilterBar":
+        each(component.props.filterKeys, filterKeys, `${props}/filterKeys`);
+        break;
+      case "MetricGroup":
+        each(component.props.metricKeys, metricKeys, `${props}/metricKeys`);
+        break;
+      case "BusinessTable":
+      case "TrendChart": {
+        const view = views.get(component.props.viewKey);
+        const expected = component.type === "BusinessTable" ? "list" : "chart";
+        if (!view) missing(`${props}/viewKey`);
+        else if (view.type !== expected) wrongType(`${props}/viewKey`);
+        else if (component.type === "BusinessTable" && view.type === "list")
+          each(component.props.columnKeys, new Set(view.fieldKeys), `${props}/columnKeys`);
+        break;
+      }
+      case "DetailPanel":
+      case "MutationForm": {
+        const operation = operations.get(component.props.operationRef);
+        const roles = component.type === "DetailPanel" ? ["detail"] : ["create", "update"];
+        if (!operation) missing(`${props}/operationRef`);
+        else if (!roles.includes(operation.role)) wrongType(`${props}/operationRef`);
+        else {
+          const allowed =
+            component.type === "DetailPanel"
+              ? fieldKeys
+              : new Set((operation.bodySchema ?? []).map((field) => field.key));
+          each(component.props.fieldKeys, allowed, `${props}/fieldKeys`);
+        }
+        break;
+      }
+      case "ActionBar": {
+        const refs = component.props.operationRefs;
+        each(refs, new Set(operations.keys()), `${props}/operationRefs`);
+        const primary = component.props.primaryOperationRef;
+        if (primary !== undefined && !(refs as readonly string[]).includes(primary))
+          issues.push(
+            pageIssue(
+              "PAGE_V2_PRESENTATION_PRIMARY_ACTION_INVALID",
+              `${props}/primaryOperationRef`,
+              "reference",
+              "主要操作必须是操作栏中已列出的操作",
+            ),
+          );
+        break;
+      }
+      case "PageHeader":
+        break;
+    }
+  });
+  return issues;
+}
+
 /** Schema is followed by semantic reference checks; no input is repaired. */
 export function validateV2PageDefinition(value: unknown): PageDefinitionValidation {
   const budgetIssue = inputIssue(value);
@@ -583,7 +720,11 @@ export function validateV2PageDefinition(value: unknown): PageDefinitionValidati
     };
   }
   const definition = value as ForgeUIPageDefinitionV2;
-  const issues = [...referenceIssues(definition), ...metricIssues(definition)];
+  const issues = [
+    ...referenceIssues(definition),
+    ...metricIssues(definition),
+    ...presentationIssues(definition),
+  ];
   return { definition: issues.length === 0 ? definition : null, issues };
 }
 
